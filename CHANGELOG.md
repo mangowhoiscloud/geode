@@ -82,6 +82,17 @@ functional change.
   output terms). The learning-view validator accepts v1 and v2 and adds split,
   route, and repeat-plan checks.
 
+### Fixed
+
+- **Two audit archives missing from the Petri listing.** `listing.json` now
+  indexes `2026-05-26T19-48-07…ZkrfwMiqmSbzhFPmn9j7mR.eval` and
+  `2026-05-26T20-22-04…3odLDsNYtazRPVNUthr5CX.eval`, both `status=success`
+  and in the bundle since 2026-05-27 but never listed, so the audits viewer
+  could not reach them. Entries come from `bundle_sync._extract_listing_entry`;
+  no archive changed. The third unlisted archive of that session
+  (`…aPkWttjKr9SgZ7c5ze8DgG.eval`, `status=error`) stays unlisted under the
+  validator's success-only rule.
+
 ### Security
 
 - **soupsieve 4.1.3.** The locked transitive `soupsieve` (via
