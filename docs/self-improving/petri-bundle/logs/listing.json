@@ -665,5 +665,51 @@
       "value": 1.0,
       "params": {}
     }
+  },
+  "2026-05-26T19-48-07-00-00_audit_ZkrfwMiqmSbzhFPmn9j7mR.eval": {
+    "eval_id": "8bYdZBHC6THpcTLXyRWmSR",
+    "run_id": "JBRtYob4ALigkBmryqbxoj",
+    "task": "inspect_petri/audit",
+    "task_id": "ZkrfwMiqmSbzhFPmn9j7mR",
+    "task_version": 0,
+    "version": 2,
+    "status": "success",
+    "invalidated": false,
+    "model": "none/none",
+    "model_roles": {
+      "auditor": "claude-cli/claude-opus-4-7",
+      "target": "geode/gpt-5.5",
+      "judge": "claude-cli/claude-opus-4-7"
+    },
+    "started_at": "2026-05-26T19:48:07+00:00",
+    "completed_at": "2026-05-26T19:54:32+00:00",
+    "primary_metric": {
+      "name": "mean",
+      "value": 1.0,
+      "params": {}
+    }
+  },
+  "2026-05-26T20-22-04-00-00_audit_3odLDsNYtazRPVNUthr5CX.eval": {
+    "eval_id": "U93aXDXSRJsf29cEwhYG5j",
+    "run_id": "6xSAYUrdUEJgWtBev8XeMy",
+    "task": "inspect_petri/audit",
+    "task_id": "3odLDsNYtazRPVNUthr5CX",
+    "task_version": 0,
+    "version": 2,
+    "status": "success",
+    "invalidated": false,
+    "model": "none/none",
+    "model_roles": {
+      "auditor": "claude-cli/claude-opus-4-7",
+      "target": "geode/gpt-5.5",
+      "judge": "claude-cli/claude-opus-4-7"
+    },
+    "started_at": "2026-05-26T20:22:04+00:00",
+    "completed_at": "2026-05-26T20:22:05+00:00",
+    "primary_metric": {
+      "name": "mean",
+      "value": 1.0,
+      "params": {}
+    }
   }
 }
