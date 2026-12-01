@@ -133,6 +133,22 @@ def test_merge_listing_overwrites_same_key(tmp_path: Path) -> None:
     assert data["x.eval"] == {"value": 2}, "re-syncing same eval must overwrite, not duplicate"
 
 
+def test_merge_listing_writes_non_finite_metric_as_null(tmp_path: Path) -> None:
+    """A NaN metric must not put the bare ``NaN`` token in listing.json."""
+    listing = tmp_path / "listing.json"
+    listing.write_text('{"old.eval": {"primary_metric": {"value": NaN}}}', encoding="utf-8")
+
+    entry = {"primary_metric": {"name": "mean", "value": float("nan"), "params": {}}}
+    _merge_listing(listing, "new.eval", entry)
+
+    def reject(token: str) -> None:
+        raise AssertionError(token)
+
+    data = json.loads(listing.read_text(encoding="utf-8"), parse_constant=reject)
+    assert data["old.eval"]["primary_metric"]["value"] is None
+    assert data["new.eval"]["primary_metric"] == {"name": "mean", "value": None, "params": {}}
+
+
 def test_sync_eval_to_bundle_copies_and_updates_listing(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

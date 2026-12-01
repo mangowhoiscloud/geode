@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import os
 import shutil
 import zipfile
@@ -205,4 +206,20 @@ def _merge_listing(listing_path: Path, filename: str, entry: dict[str, Any]) -> 
             # bootstrap a fresh, valid listing.json on the next write.
 
     listing[filename] = entry
-    listing_path.write_text(json.dumps(listing, indent=2) + "\n", encoding="utf-8")
+    text = json.dumps(_finite(listing), indent=2, allow_nan=False)
+    listing_path.write_text(text + "\n", encoding="utf-8")
+
+
+def _finite(value: Any) -> Any:
+    """Replace NaN and infinite floats with ``None``.
+
+    A scorer metric can be NaN. ``json.dumps`` would emit the bare ``NaN``
+    token, which is not JSON and breaks strict parsers of ``listing.json``.
+    """
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
+    if isinstance(value, dict):
+        return {key: _finite(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_finite(item) for item in value]
+    return value
