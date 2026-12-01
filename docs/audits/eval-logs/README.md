@@ -6,6 +6,10 @@ are **not** in git — they are large and can carry transcript data — so
 they live in `~/.geode/petri/logs/<basename>` instead, copied there by
 `geode-eval petri-archive <eval-path>`.
 
+The archives indexed in `MANIFEST.jsonl` are the exception: each one is also
+published under the same basename in `docs/self-improving/petri-bundle/logs/`.
+`status=error` archives ship there without a `listing.json` entry.
+
 ## Filename convention
 
 `<YYYY-MM-DD>-<hash8>.summary.yaml`

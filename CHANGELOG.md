@@ -81,6 +81,14 @@ functional change.
   (split, family, benchmark eval-set flag, license, redistribution, canary,
   output terms). The learning-view validator accepts v1 and v2 and adds split,
   route, and repeat-plan checks.
+- **Published the Petri audit archives indexed in `MANIFEST.jsonl`.** The 47
+  archives that `docs/audits/eval-logs/MANIFEST.jsonl` indexed but the Petri
+  bundle did not ship are now in `docs/self-improving/petri-bundle/logs/`,
+  copied byte for byte from the runtime archive directory. The 28
+  `status=success` archives gain `listing.json` entries through
+  `bundle_sync.sync_eval_to_bundle` (31 to 59 entries). The 19 `status=error`
+  archives ship as files without a listing entry, because the bundle validator
+  admits only `success` entries; the viewer opens them by direct log URL.
 
 ### Fixed
 
