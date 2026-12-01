@@ -100,6 +100,12 @@ functional change.
   no archive changed. The third unlisted archive of that session
   (`…aPkWttjKr9SgZ7c5ze8DgG.eval`, `status=error`) stays unlisted under the
   validator's success-only rule.
+- **Bare `NaN` token in the Petri listing.** `bundle_sync` now writes a NaN or
+  infinite metric as `null`, and `validate_petri_bundle.py` rejects a
+  `listing.json` that contains a non-finite number token. The one affected
+  entry, `2026-08-11T06-57-43…2QihcNSnCHMfs6hf6iSHqw.eval`, changes
+  `primary_metric.value` from `NaN` to `null`; strict JSON parsers can read the
+  file again.
 
 ### Security
 
