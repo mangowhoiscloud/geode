@@ -1352,7 +1352,7 @@
     "completed_at": "2026-08-11T07:08:50+00:00",
     "primary_metric": {
       "name": "mean",
-      "value": NaN,
+      "value": null,
       "params": {}
     }
   }

@@ -102,14 +102,21 @@ def _check_eval_archive(path: Path) -> list[str]:
     return failures
 
 
+def _reject_constant(token: str) -> object:
+    """Refuse ``NaN`` and ``Infinity``: strict JSON parsers cannot read them."""
+    raise ValueError(f"non-finite number token {token!r}")
+
+
 def main() -> int:
     if not LISTING.exists():
         print(f"FAIL: {LISTING} missing", file=sys.stderr)
         return 1
 
     try:
-        data: dict[str, dict[str, object]] = json.loads(LISTING.read_text())
-    except json.JSONDecodeError as exc:
+        data: dict[str, dict[str, object]] = json.loads(
+            LISTING.read_text(), parse_constant=_reject_constant
+        )
+    except ValueError as exc:
         print(f"FAIL: {LISTING} is not valid JSON: {exc}", file=sys.stderr)
         return 1
 
