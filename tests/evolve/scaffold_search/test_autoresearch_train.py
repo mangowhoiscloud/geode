@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import contextvars
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -64,6 +65,45 @@ def test_build_audit_command_uses_current_geode_audit_flags() -> None:
         assert flag in argv, f"missing required flag {flag} in {argv}"
     for stale in ("--rubric", "--budget-minutes", "--target", "--judge", "--auditor"):
         assert stale not in argv, f"unexpected flag {stale} present in {argv}"
+
+
+def test_audit_argv_names_the_cli_that_registers_audit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """``audit`` moved to ``geode-eval``; both the measurement argv and the
+    prepare reachability probe must call that entry point, with and without
+    it on PATH."""
+    from evals.cli import app as eval_app
+    from evolve.scaffold_search import prepare
+
+    assert "audit" in {c.name or c.callback.__name__ for c in eval_app.registered_commands}
+
+    probes: list[list[str]] = []
+
+    def _fake_run(cmd: list[str], **_: Any) -> subprocess.CompletedProcess[bytes]:
+        probes.append(cmd)
+        return subprocess.CompletedProcess(cmd, 0, b"", b"")
+
+    monkeypatch.setattr(prepare.subprocess, "run", _fake_run)
+    for found, argv_head, probe_head in (
+        (
+            {"geode-eval": "/bin/geode-eval", "uv": "/bin/uv"},
+            ["/bin/geode-eval", "audit"],
+            ["/bin/geode-eval", "audit"],
+        ),
+        (
+            {"uv": "/bin/uv"},
+            ["uv", "run", "geode-eval", "audit"],
+            ["/bin/uv", "run", "geode-eval", "audit"],
+        ),
+    ):
+        monkeypatch.setattr(shutil, "which", found.get)
+        assert measure._build_audit_command()[: len(argv_head)] == argv_head
+        assert prepare.check_audit_cli(skip_cli=False)[0] is True
+        assert probes[-1] == [*probe_head, "--help"]
+
+    monkeypatch.setattr(shutil, "which", lambda _name: None)
+    assert prepare.check_audit_cli(skip_cli=False)[0] is False
 
 
 def test_build_audit_command_never_enables_inspect_cache() -> None:

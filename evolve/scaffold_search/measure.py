@@ -70,7 +70,7 @@ def _emit_journal(
     race-append the shared home-dir projection) and ``GEODE_RUN_WORKER_ID``
     stamps ``worker_id`` into every event payload (so the campaign's post-gather
     merge is attributable). Both env vars are absent for the sync standalone
-    ``geode audit`` path + the sequential GATE arm — the default home-dir path is
+    ``geode-eval audit`` path + the sequential GATE arm — the default home-dir path is
     used and no ``worker_id`` is added, so that behaviour is unchanged.
     """
     if not session_id or not gen_tag:
@@ -185,7 +185,7 @@ def _effective_dim_set() -> str:
 
 
 def _build_audit_command() -> list[str]:
-    """Construct the ``geode audit`` subprocess argv.
+    """Construct the ``geode-eval audit`` subprocess argv.
 
     Single-SoT (2026-05-22) — the audit role models come from
     ``[self_improving_loop.petri.<role>]`` in ``~/.geode/config.toml``
@@ -194,7 +194,7 @@ def _build_audit_command() -> list[str]:
     omission is the signal the runner uses to consult the per-role
     config. Operators who need an autoresearch-only model edit
     ``[petri.<role>].model`` (the same line standalone
-    ``geode audit`` consults), removing the duplicate-SoT layer that
+    ``geode-eval audit`` consults), removing the duplicate-SoT layer that
     the previous ``[autoresearch].target_model`` / ``.judge_model``
     fields created.
 
@@ -223,8 +223,10 @@ def _build_audit_command() -> list[str]:
     effective_seed_limit = _hyperparam_int(overrides, "seed_limit", cfg.seed_limit)
     effective_dim_set = _effective_dim_set()
     effective_max_turns = _hyperparam_int(overrides, "max_turns", cfg.max_turns)
-    geode_bin = shutil.which("geode")
-    argv = [geode_bin, "audit"] if geode_bin is not None else ["uv", "run", "geode", "audit"]
+    # ``audit`` is registered on ``geode-eval`` (evals/cli.py) only; the
+    # ``geode`` runtime CLI rejects it with "No such command".
+    eval_bin = shutil.which("geode-eval")
+    argv = [eval_bin, "audit"] if eval_bin is not None else ["uv", "run", "geode-eval", "audit"]
     argv += [
         "--seed-select",
         _train()._resolve_seed_select(),
@@ -240,7 +242,7 @@ def _build_audit_command() -> list[str]:
     # PR-OL-AUDIT-BURST-FIX (2026-05-22) FIX-1+2 — burst caps are
     # plumbed via ``evals/petri/runner.py::build_command``
     # (the actual ``inspect eval`` command assembly site). The
-    # ``geode audit`` Typer wrapper does NOT accept these flags
+    # ``geode-eval audit`` Typer wrapper does NOT accept these flags
     # directly — see evals/petri/cli_audit.py for the surface.
     # This argv stays unchanged; the inspect_ai connection / sample
     # caps live one layer down.
@@ -258,7 +260,7 @@ def _audit_sampling_params_as_sent() -> dict[str, Any]:
     """The generation params GEODE ACTUALLY sends for the audit (E5 reproducibility pin).
 
     Records WHAT WAS SENT for auditability — NOT a determinism contract. GEODE's
-    audit dispatch is a ``geode audit`` subprocess (:func:`_build_audit_command`)
+    audit dispatch is a ``geode-eval audit`` subprocess (:func:`_build_audit_command`)
     that controls only a SUBSET of generation params: ``max_turns`` / ``seeds`` /
     ``dim_set`` / ``source``, and the inspect_ai connection caps
     (``max_connections=1`` / ``max_samples=1``, pinned in
@@ -609,7 +611,7 @@ def run_audit(
     )
 
     # PR-OL-AUDIT-BURST-FIX (2026-05-22) FIX-3 — inter-process audit
-    # lane. Prevents two `geode audit` subprocesses from overlapping
+    # lane. Prevents two `geode-eval audit` subprocesses from overlapping
     # on the host (cron-driven + manual collision, REPL + scheduled,
     # etc.). Lane=1 also prevents audit traffic from competing with
     # interactive provider workloads on the same account.

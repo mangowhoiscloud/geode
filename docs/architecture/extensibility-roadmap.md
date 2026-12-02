@@ -291,8 +291,8 @@ machine-readable artifact is
 | Test Python files | 787 |
 | `core/` Python LOC | 134,181 |
 | `evals/` Python LOC | 46,118 |
-| `evolve/` Python LOC | 32,686 |
-| Test Python LOC | 247,102 |
+| `evolve/` Python LOC | 32,688 |
+| Test Python LOC | 247,142 |
 | Tool definitions / model executions / valid schemas / policies | 87 / 87 / 87 / 87 (exact) |
 | `RuntimeEvent` members | 57 |
 | Built-in LLM adapters | 6 |
