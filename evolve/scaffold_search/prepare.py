@@ -108,17 +108,17 @@ def check_rubric() -> tuple[bool, str]:
 
 
 def check_audit_cli(skip_cli: bool) -> tuple[bool, str]:
-    """Verify the ``geode audit`` CLI is reachable (dry-run --help only)."""
+    """Verify the ``geode-eval audit`` CLI is reachable (dry-run --help only)."""
     if skip_cli:
         return True, "audit CLI check skipped (--skip-cli)"
-    geode_bin = shutil.which("geode") or shutil.which("uv")
-    if geode_bin is None:
-        return False, "neither `geode` nor `uv` on PATH"
-    cmd = (
-        [geode_bin, "audit", "--help"]
-        if geode_bin.endswith("/geode")
-        else [geode_bin, "run", "geode", "audit", "--help"]
-    )
+    eval_bin = shutil.which("geode-eval")
+    uv_bin = shutil.which("uv")
+    if eval_bin is not None:
+        cmd = [eval_bin, "audit", "--help"]
+    elif uv_bin is not None:
+        cmd = [uv_bin, "run", "geode-eval", "audit", "--help"]
+    else:
+        return False, "neither `geode-eval` nor `uv` on PATH"
     try:
         result = subprocess.run(  # noqa: S603  # nosec B603 — argv from shutil.which + module constants
             cmd, capture_output=True, timeout=30, check=False
@@ -155,7 +155,7 @@ def main() -> int:
     parser.add_argument(
         "--skip-cli",
         action="store_true",
-        help="skip the `geode audit --help` reachability check",
+        help="skip the `geode-eval audit --help` reachability check",
     )
     args = parser.parse_args()
 
