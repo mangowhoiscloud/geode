@@ -92,6 +92,12 @@ functional change.
 
 ### Fixed
 
+- **Self-improving loop called an audit command that no longer exists.**
+  `evolve/scaffold_search/measure.py` and the `prepare.py` reachability probe
+  invoked `geode audit`, but `audit` has been registered only on `geode-eval`
+  since the namespace split, so the subprocess exited 2 with "No such command
+  'audit'". Both now call `geode-eval audit` (or `uv run geode-eval audit`
+  when the entry point is not on PATH).
 - **Two audit archives missing from the Petri listing.** `listing.json` now
   indexes `2026-05-26T19-48-07…ZkrfwMiqmSbzhFPmn9j7mR.eval` and
   `2026-05-26T20-22-04…3odLDsNYtazRPVNUthr5CX.eval`, both `status=success`
